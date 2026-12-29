@@ -8,10 +8,10 @@ public import Mathlib.RingTheory.Noetherian.Basic
 # Fixed levels and scalar realization of normalized parabolic induction
 
 Jihao Liu, *Global Langlands functoriality over function fields*, liuxiv:2612.0205v1,
-Theorem 3.2, p. 13, first paragraph. The algebraic arguments use two different
-properties of the inducing representation. Finite generation only needs control
-of its fixed spaces at the representatives. Scalar realization uses separation
-by translates of a linear functional and works before imposing a right level.
+Theorem 3.2, p. 13, first paragraph (T000049). The cover by double cosets `P rᵢ K`
+makes evaluation injective, with values fixed by the projections of `P ∩ rᵢ K rᵢ⁻¹`.
+On the full space, right translation gives `φᵤ(p g) = δhalf(p) * u(g)(prM(p))`
+for `φᵤ(g) = u(g)(1)`. A surjective `prM` thus recovers every value of the section.
 -/
 
 @[expose] public section
