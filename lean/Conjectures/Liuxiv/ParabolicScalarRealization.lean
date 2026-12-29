@@ -14,7 +14,7 @@ On the full space, right translation gives `φᵤ(p g) = δhalf(p) * u(g)(prM(p)
 for `φᵤ(g) = u(g)(1)`. A surjective `prM` thus recovers every value of the section.
 -/
 
-@[expose] public section
+public section
 
 namespace Liuxiv.ParabolicScalarRealization
 
@@ -25,38 +25,30 @@ section Sections
 variable {P : Subgroup G} (prM : P →* M) (δhalf : P →* kˣ) (τ : M →* Module.End k V)
 
 /-- Sections transforming on the left by the normalized inducing representation. -/
-def inducedSpace : Submodule k (G → V) where
-  carrier := {f | ∀ (p : P) (g : G), f (p.1 * g) = (δhalf p : k) • τ (prM p) (f g)}
-  zero_mem' := by intro p g; simp
-  add_mem' := by
-    intro f h hf hh p g
-    simp only [Pi.add_apply, hf p g, hh p g, map_add, smul_add]
-  smul_mem' := by
-    intro c f hf p g
-    simp only [Pi.smul_apply, hf p g, map_smul]
-    exact smul_comm c (δhalf p : k) _
+def inducedSpace : Submodule k (G → V) :=
+  Submodule.ofLinearComb
+    {f | ∀ (p : P) (g : G), f (p.1 * g) = (δhalf p : k) • τ (prM p) (f g)}
+    ⟨0, by intro p g; simp⟩ (by
+      intro f hf h hh a b p g
+      simp only [Pi.add_apply, Pi.smul_apply, hf p g, hh p g, map_add, map_smul, smul_add]
+      rw [smul_comm a (δhalf p : k), smul_comm b (δhalf p : k)])
 
 /-- Right `K`-invariants inside the space of sections. -/
-def fixedLevel (K : Subgroup G) : Submodule k (inducedSpace prM δhalf τ) where
-  carrier := {f | ∀ (g x : G), x ∈ K → f.1 (g * x) = f.1 g}
-  zero_mem' := by intro g x hx; rfl
-  add_mem' := by
-    intro f h hf hh g x hx
-    exact congrArg₂ (· + ·) (hf g x hx) (hh g x hx)
-  smul_mem' := by
-    intro c f hf g x hx
-    exact congrArg (c • ·) (hf g x hx)
+def fixedLevel (K : Subgroup G) : Submodule k (inducedSpace prM δhalf τ) :=
+  Submodule.ofLinearComb
+    {f | ∀ (g x : G), x ∈ K → f.1 (g * x) = f.1 g}
+    ⟨0, by intro g x hx; rfl⟩ (by
+      intro f hf h hh a b g x hx
+      change a • f.1 (g * x) + b • h.1 (g * x) = a • f.1 g + b • h.1 g
+      rw [hf g x hx, hh g x hx])
 
 /-- Fixed space of the projection of the intersection of `P` with `r K r⁻¹`. -/
-def conjLeviFixed (K : Subgroup G) (r : G) : Submodule k V where
-  carrier := {v | ∀ p : P, r⁻¹ * p.1 * r ∈ K → τ (prM p) v = v}
-  zero_mem' := by intro p hp; exact map_zero _
-  add_mem' := by
-    intro v w hv hw p hp
-    rw [map_add, hv p hp, hw p hp]
-  smul_mem' := by
-    intro c v hv p hp
-    rw [map_smul, hv p hp]
+def conjLeviFixed (K : Subgroup G) (r : G) : Submodule k V :=
+  Submodule.ofLinearComb
+    {v | ∀ p : P, r⁻¹ * p.1 * r ∈ K → τ (prM p) v = v}
+    ⟨0, by intro p hp; exact map_zero _⟩ (by
+      intro v hv w hw a b p hp
+      rw [map_add, map_smul, map_smul, hv p hp, hw p hp])
 
 variable (K : Subgroup G) {ι : Type*} (rep : ι → G)
   (hδ : ∀ (i : ι) (p : P), (rep i)⁻¹ * p.1 * rep i ∈ K → δhalf p = 1)
